@@ -1,28 +1,16 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./Login";
 import Dashboard from "./Dashboard";
+import Register from "./Register";
 
 function App() {
-
-  // 🔐 check if user is logged in
-  const isLoggedIn = localStorage.getItem("token");
-
   return (
     <BrowserRouter>
       <Routes>
-
-        {/* Login Page */}
-        <Route 
-          path="/" 
-          element={isLoggedIn ? <Navigate to="/dashboard" /> : <Login />} 
-        />
-
-        {/* Dashboard Page */}
-        <Route 
-          path="/dashboard" 
-          element={isLoggedIn ? <Dashboard /> : <Navigate to="/" />} 
-        />
-
+        <Route path="/" element={<Register />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/dashboard" element={<Dashboard />} />
       </Routes>
     </BrowserRouter>
   );

@@ -1,9 +1,9 @@
 package com.crypto.portfolio;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "portfolio")
 public class Portfolio {
 
     @Id
@@ -12,16 +12,17 @@ public class Portfolio {
 
     private String coinName;
 
-    private double quantity;
+    private Double quantity;
 
-    private double buyPrice;
+    private Double buyPrice;
 
-    // 🔐 Link Portfolio to User
     @ManyToOne
     @JoinColumn(name = "user_id")
+    @JsonIgnore
     private User user;
 
-    // ====== GETTERS & SETTERS ======
+    public Portfolio() {
+    }
 
     public Long getId() {
         return id;
@@ -35,19 +36,19 @@ public class Portfolio {
         this.coinName = coinName;
     }
 
-    public double getQuantity() {
+    public Double getQuantity() {
         return quantity;
     }
 
-    public void setQuantity(double quantity) {
+    public void setQuantity(Double quantity) {
         this.quantity = quantity;
     }
 
-    public double getBuyPrice() {
+    public Double getBuyPrice() {
         return buyPrice;
     }
 
-    public void setBuyPrice(double buyPrice) {
+    public void setBuyPrice(Double buyPrice) {
         this.buyPrice = buyPrice;
     }
 

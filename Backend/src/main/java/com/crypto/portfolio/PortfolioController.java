@@ -18,46 +18,45 @@ public class PortfolioController {
     @Autowired
     private JwtUtil jwtUtil;
 
-    // ===============================
-    // ADD CRYPTO (User Specific)
-    // ===============================
     @PostMapping("/add")
     public String addCrypto(
             @RequestBody Portfolio portfolio,
             @RequestHeader("Authorization") String authHeader
     ) {
+        try {
+            String token = authHeader.substring(7);
 
-        // Remove "Bearer "
-        String token = authHeader.substring(7);
+            String email = jwtUtil.extractEmail(token);
 
-        // Extract email from JWT
-        String email = jwtUtil.extractEmail(token);
+            User user = userRepository.findByEmail(email).orElseThrow();
 
-        // Get user from DB
-        User user = userRepository.findByEmail(email).orElseThrow();
+            portfolio.setUser(user);
 
-        // Link portfolio to user
-        portfolio.setUser(user);
+            portfolioRepository.save(portfolio);
 
-        portfolioRepository.save(portfolio);
-
-        return "Crypto added successfully!";
+            return "SUCCESS";
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "ERROR: " + e.getMessage();
+        }
     }
 
-    // ===============================
-    // GET USER PORTFOLIO
-    // ===============================
     @GetMapping("/all")
     public List<Portfolio> getUserPortfolio(
             @RequestHeader("Authorization") String authHeader
     ) {
+        try {
+            String token = authHeader.substring(7);
 
-        String token = authHeader.substring(7);
+            String email = jwtUtil.extractEmail(token);
 
-        String email = jwtUtil.extractEmail(token);
+            User user = userRepository.findByEmail(email).orElseThrow();
 
-        User user = userRepository.findByEmail(email).orElseThrow();
+            return portfolioRepository.findByUser(user);
 
-        return portfolioRepository.findByUser(user);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return List.of();
+        }
     }
 }

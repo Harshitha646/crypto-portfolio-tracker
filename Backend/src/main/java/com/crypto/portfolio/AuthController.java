@@ -10,7 +10,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")   // IMPORTANT for frontend
+@CrossOrigin(origins = "*")
 public class AuthController {
 
     @Autowired
@@ -22,54 +22,60 @@ public class AuthController {
     @Autowired
     private JwtUtil jwtUtil;
 
-    // ========================
-    // SIGNUP
-    // ========================
     @PostMapping("/signup")
     public Map<String, String> signup(@RequestBody User user) {
-
         Map<String, String> response = new HashMap<>();
 
-        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
-            response.put("message", "Email already registered!");
-            return response;
-        }
+        try {
+            Optional<User> existingUser = userRepository.findByEmail(user.getEmail());
 
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        userRepository.save(user);
-
-        response.put("message", "Signup successful!");
-        return response;
-    }
-
-
-    // ========================
-    // LOGIN (FIXED)
-    // ========================
-    @PostMapping("/login")
-    public Map<String, String> login(@RequestBody User user) {
-
-        Map<String, String> response = new HashMap<>();
-
-        Optional<User> foundUser = userRepository.findByEmail(user.getEmail());
-
-        if (foundUser.isPresent()) {
-
-            User dbUser = foundUser.get();
-
-            if (passwordEncoder.matches(user.getPassword(), dbUser.getPassword())) {
-
-                // ✅ REAL JWT TOKEN
-                String token = jwtUtil.generateToken(dbUser.getEmail());
-
-                response.put("message", "Login successful");
-                response.put("token", token);
-
+            if (existingUser.isPresent()) {
+                response.put("message", "User already exists");
                 return response;
             }
-        }
 
-        response.put("message", "Invalid credentials");
-        return response;
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+            userRepository.save(user);
+
+            response.put("message", "Registration successful");
+            return response;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.put("message", e.getMessage());
+            return response;
+        }
+    }
+
+    @PostMapping("/login")
+    public Map<String, String> login(@RequestBody User user) {
+        Map<String, String> response = new HashMap<>();
+
+        try {
+            Optional<User> existingUser = userRepository.findByEmail(user.getEmail());
+
+            if (existingUser.isEmpty()) {
+                response.put("message", "User not found");
+                return response;
+            }
+
+            User dbUser = existingUser.get();
+
+            if (passwordEncoder.matches(user.getPassword(), dbUser.getPassword())) {
+                String token = jwtUtil.generateToken(dbUser.getEmail());
+
+                response.put("token", token);
+                response.put("message", "Login successful");
+                return response;
+            }
+
+            response.put("message", "Wrong password");
+            return response;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.put("message", e.getMessage());
+            return response;
+        }
     }
 }
